@@ -1,0 +1,8 @@
+{
+  "modules": [
+    "container-logging",
+    "bilingual-ui",
+    "repowise"
+  ],
+  "digest": "4c7b46568ee9c1db47ca774e7edcc3dfff18a5849e5dc850d5bb6e01e033dbde"
+}
