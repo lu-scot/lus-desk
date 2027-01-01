@@ -1,12 +1,16 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Icon from 'lus-design/svelte/Icon';
+  import Input from 'lus-design/svelte/Input';
+  import Logo from 'lus-design/svelte/Logo';
+  import ReorderList from 'lus-design/svelte/ReorderList';
+  import Select from 'lus-design/svelte/Select';
+  import Sheet from 'lus-design/svelte/Sheet';
   import { propose, type Block, type Group, type Reading } from '../../lib/api';
-  import { t } from '../../lib/i18n';
-  import Icon from '../Icon.svelte';
-  import Logo from '../Logo.svelte';
-  import Sheet from '../Sheet.svelte';
+  import { label, t } from '../../lib/i18n';
   import { LONGEST_NAME, shape } from '../../lib/layout';
   import { later, TYPING } from '../../lib/later';
-  import FigureList from './FigureList.svelte';
+  import { figure, ordered, shown } from '../../lib/format';
 
   export interface Change {
     name: string;
@@ -131,13 +135,11 @@
   }
 </script>
 
-<Sheet title={block?.name ?? t('new-bookmark')} {beside} {onclose}>
+<Sheet closeLabel={t('close')} title={block?.name ?? t('new-bookmark')} {beside} {onclose}>
   <form class="form" onsubmit={apply}>
     <label>
       {t('link')}
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        class="field"
+      <Input
         name="link"
         inputmode="url"
         autocapitalize="none"
@@ -161,14 +163,13 @@
     </p>
     <label>
       {t('name')}
-      <input class="field" name="name" autocomplete="off" required maxlength={LONGEST_NAME} pattern=".*\S.*" bind:value={name} oninput={soon} />
+      <Input name="name" autocomplete="off" required maxlength={LONGEST_NAME} pattern=".*\S.*" bind:value={name} oninput={soon} />
     </label>
     <label>
       {t('logo-address')}
       <span class="with-logo">
-        <Logo block={{ name: name || '?', icon: address(icon.trim()) }} />
-        <input
-          class="field"
+        <Logo name={name || '?'} icon={address(icon.trim())} />
+        <Input
           name="logo"
           inputmode="url"
           autocapitalize="none"
@@ -186,9 +187,17 @@
     {#if offered.length}
       <!-- The list orders its rows once: made again when the service gives other figures. -->
       {#key offered.map(({ label }) => label).join()}
-        <FigureList
-          figures={offered}
-          chosen={figures}
+        <ReorderList
+          label={t('figures')}
+          hint={t('figures-hint')}
+          name="figure"
+          items={ordered(offered, figures).map(item => ({
+            id: item.label,
+            label: label(item.label),
+            value: figure(item),
+            moveLabel: t('move-item', label(item.label))
+          }))}
+          checked={shown(offered, figures).map(item => item.label)}
           onchange={(list) => {
             figures = list;
             now();
@@ -199,20 +208,20 @@
     {#if groups.length > 1}
       <label>
         {t('group')}
-        <select class="field" name="group" bind:value={chosen} onchange={now}>
+        <Select name="group" bind:value={chosen} onchange={now}>
           {#each groups as { id, name } (id)}<option value={id}>{name}</option>{/each}
-        </select>
+        </Select>
       </label>
     {/if}
-    {#if !block}<button class="button">{t('add')}</button>{/if}
+    {#if !block}<Button>{t('add')}</Button>{/if}
     {#if onconnection}
-      <button type="button" class="button tonal" onclick={async () => (unreachable = await onconnection())}
-        ><Icon name="key" />{t('connection')}</button
+      <Button type="button" variant="secondary" onclick={async () => (unreachable = await onconnection())}
+        ><Icon name="key" />{t('connection')}</Button
       >
       {#if unreachable}<p class="error" role="status">{unreachable}</p>{/if}
     {/if}
     {#if onremove}
-      <button type="button" class="button danger" onclick={onremove}><Icon name="trash" />{t('remove-block')}</button>
+      <Button type="button" variant="destructive" onclick={onremove}><Icon name="trash" />{t('remove-block')}</Button>
     {/if}
   </form>
 </Sheet>

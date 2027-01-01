@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { indexAt, path, range } from './chart';
+import { indexAt, path, range } from 'lus-design/helpers/svelte/chart';
 import { figure, ordered, shown, speed } from './format';
 import { label, t } from './i18n';
 import { add, SAMPLES } from './live.svelte';
@@ -67,7 +67,7 @@ describe('chart', () => {
   });
 
   it('puts the newest value at the right and breaks the line at a gap', () => {
-    expect(path([0, null, 10, 5], [0, 10], 5, false)).toBe('M25,100M75,0L100,50');
+    expect(path([0, null, 10, 5], [0, 10], 5, false)).toBe('M25,100l0,0M75,0L100,50');
     expect(path([10, 5], [0, 10], 2, true)).toBe('M0,0L100,50L100,100L0,100Z');
     expect(path([], [0, 10], 5, true)).toBe('');
   });

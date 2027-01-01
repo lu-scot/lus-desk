@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { bar } from './bar';
+import { bar } from 'lus-design/helpers/svelte/bar';
 
 let element: HTMLElement;
 let stop: () => void;

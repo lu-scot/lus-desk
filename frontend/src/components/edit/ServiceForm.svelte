@@ -1,8 +1,10 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Input from 'lus-design/svelte/Input';
+  import Logo from 'lus-design/svelte/Logo';
+  import Sheet from 'lus-design/svelte/Sheet';
   import type { Service } from '../../lib/api';
   import { setting, t } from '../../lib/i18n';
-  import Logo from '../Logo.svelte';
-  import Sheet from '../Sheet.svelte';
 
   export interface Values {
     url: string;
@@ -55,17 +57,15 @@
   }
 </script>
 
-<Sheet title={service.name} {beside} {onclose}>
+<Sheet closeLabel={t('close')} title={service.name} {beside} {onclose}>
   <form class="form" onsubmit={submit}>
     <div class="hidden-row">
-      <Logo block={{ name: service.name, icon: service.icon }} />
+      <Logo name={service.name} icon={service.icon} />
       <p class="hint">{note || t('service-hint')}</p>
     </div>
     <label>
       {t('service-address')}
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        class="field"
+      <Input
         name="url"
         type="url"
         inputmode="url"
@@ -81,14 +81,13 @@
     {#each Object.keys(settings) as name (name)}
       <label>
         {setting(name)}
-        <input class="field" {name} autocomplete="off" autocapitalize="none" spellcheck="false" required bind:value={settings[name]} />
+        <Input {name} autocomplete="off" autocapitalize="none" spellcheck="false" required bind:value={settings[name]} />
       </label>
     {/each}
     {#each service.secrets as name (name)}
       <label>
         {setting(name)}
-        <input
-          class="field"
+        <Input
           {name}
           type="password"
           autocomplete="off"
@@ -100,6 +99,6 @@
     {/each}
     {#if service.secrets.length}<p class="hint">{t('secret-hint')}</p>{/if}
     <p class="error" role="status">{problem ?? ''}</p>
-    <button class="button" disabled={sending}>{t(saved ? 'service-save' : 'service-add')}</button>
+    <Button disabled={sending}>{t(saved ? 'service-save' : 'service-add')}</Button>
   </form>
 </Sheet>

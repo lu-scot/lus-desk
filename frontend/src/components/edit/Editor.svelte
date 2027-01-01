@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Icon from 'lus-design/svelte/Icon';
+  import PageBar from 'lus-design/svelte/PageBar';
+  import Sheet from 'lus-design/svelte/Sheet';
   import { tick } from 'svelte';
   import {
     connect,
@@ -13,7 +17,6 @@
     type SaveProblem,
     type Service
   } from '../../lib/api';
-  import { bar } from '../../lib/bar';
   import { t } from '../../lib/i18n';
   import {
     addBlock,
@@ -29,9 +32,7 @@
     type Seen
   } from '../../lib/layout';
   import type { Live } from '../../lib/live.svelte';
-  import Icon from '../Icon.svelte';
   import Login from '../Login.svelte';
-  import Sheet from '../Sheet.svelte';
   import BlockForm, { type Change } from './BlockForm.svelte';
   import Canvas from './Canvas.svelte';
   import Hidden from './Hidden.svelte';
@@ -276,24 +277,24 @@
 <header class="edit-title">
   <h1>{view.name ?? t('edit')}</h1>
   {#if page}
-    <button class="round" aria-label={t('edit-item', view.name)} onclick={() => (open = { form: 'page' })}>
+    <Button variant="round" aria-label={t('edit-item', view.name)} onclick={() => (open = { form: 'page' })}>
       <Icon name="pencil" />
-    </button>
+    </Button>
   {/if}
 </header>
 
-<nav class="page-bar" aria-label={t('pages')} {@attach bar}>
+<PageBar label={t('pages')}>
   {#each view.tabs as { id, name } (id)}
-    <button
+    <Button variant="ghost"
       aria-current={id === page?.id ? 'page' : undefined}
       onclick={() => {
         current = id;
         selected = undefined;
-      }}><span>{name}</span></button
+      }}><span>{name}</span></Button
     >
   {/each}
-  <button onclick={() => (open = { form: 'new-page' })}><Icon name="plus" />{t('new-page')}</button>
-</nav>
+  <Button variant="ghost" onclick={() => (open = { form: 'new-page' })}><Icon name="plus" />{t('new-page')}</Button>
+</PageBar>
 
 <main>
   {#if page}
@@ -314,24 +315,24 @@
       {#if tools && view.block && view.group}
         {@const id = view.block.id}
         <div class="tools" class:right={tools.right} style:--x={tools.x} style:--y={tools.y}>
-          <button
-            class="round"
+          <Button
+            variant="round"
             aria-label={t('edit-item', view.block.name)}
             onclick={() => (open = { form: 'block', id, beside: onScreen(id) })}
           >
             <Icon name="pencil" />
-          </button>
-          <button
-            class="round danger"
+          </Button>
+          <Button
+            variant="destructiveRound"
             aria-label={t('remove-item', view.block.name)}
             onclick={() => hide([view.block!], () => removeBlock(page!, id))}
           >
             <Icon name="trash" />
-          </button>
+          </Button>
         </div>
       {/if}
     </div>
-    <button class="new-group" onclick={() => (open = { form: 'new-group' })}><Icon name="plus" />{t('new-group')}</button>
+    <Button variant="add" onclick={() => (open = { form: 'new-group' })}><Icon name="plus" />{t('new-group')}</Button>
   {/if}
 </main>
 
@@ -340,13 +341,13 @@
     <div class="edit-problem" role="alert">
       {#if problem === 'signed-out'}
         <p>{t('signed-out')}</p>
-        <button class="button" onclick={() => (asking = true)}>{t('unlock')}</button>
+        <Button onclick={() => (asking = true)}>{t('unlock')}</Button>
       {:else if problem === 'conflict'}
         <p>{t('conflict')}</p>
-        <button class="button" onclick={() => onclose(start)}>{t('load-new')}</button>
+        <Button onclick={() => onclose(start)}>{t('load-new')}</Button>
       {:else}
         <p>{problem === 'failed' ? t('server-failed') : t('save-failed', problem.detail)}</p>
-        <button class="button" onclick={() => (problem = undefined)}>{t('retry')}</button>
+        <Button onclick={() => (problem = undefined)}>{t('retry')}</Button>
       {/if}
     </div>
   {/if}
@@ -355,17 +356,17 @@
       >{t(problem ? 'not-saved' : saving ? 'saving' : 'saved')}</span
     >
   </p>
-  <button class="button tonal" onclick={() => (open = { form: 'hidden' })}
-    >{t('hidden', String(view.hidden + services.length))}</button
+  <Button variant="secondary" onclick={() => (open = { form: 'hidden' })}
+    >{t('hidden', String(view.hidden + services.length))}</Button
   >
-  <button
-    class="button tonal"
+  <Button
+    variant="secondary"
     onclick={() => {
       layout = layout === 'phone' ? 'desktop' : 'phone';
       selected = undefined;
-    }}>{t(layout === 'phone' ? 'show-desktop' : 'show-phone')}</button
+    }}>{t(layout === 'phone' ? 'show-desktop' : 'show-phone')}</Button
   >
-  <button class="button done" aria-label={t('done')} onclick={finish}><Icon name="check" /></button>
+  <Button variant="done" aria-label={t('done')} onclick={finish}><Icon name="check" /></Button>
 </div>
 
 {#if asking}
@@ -447,11 +448,11 @@
     onsubmit={(values) => changeService(block, connection.kind, values)}
   />
 {:else if open?.form === 'discard'}
-  <Sheet title={t('discard-title')} onclose={() => (open = undefined)}>
+  <Sheet closeLabel={t('close')} title={t('discard-title')} onclose={() => (open = undefined)}>
     <div class="form">
       <p>{t('discard-text')}</p>
-      <button class="button" onclick={() => (open = undefined)}>{t('keep-editing')}</button>
-      <button class="button danger" onclick={() => onclose(start)}>{t('discard')}</button>
+      <Button onclick={() => (open = undefined)}>{t('keep-editing')}</Button>
+      <Button variant="destructive" onclick={() => onclose(start)}>{t('discard')}</Button>
     </div>
   </Sheet>
 {/if}

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Icon from 'lus-design/svelte/Icon';
+  import Input from 'lus-design/svelte/Input';
+  import Sheet from 'lus-design/svelte/Sheet';
   import { t } from '../../lib/i18n';
   import { LONGEST_NAME } from '../../lib/layout';
   import { later, TYPING } from '../../lib/later';
-  import Icon from '../Icon.svelte';
-  import Sheet from '../Sheet.svelte';
 
   interface Props {
     title: string;
@@ -34,16 +36,15 @@
   }
 </script>
 
-<Sheet {title} {beside} {onclose}>
+<Sheet closeLabel={t('close')} {title} {beside} {onclose}>
   <form class="form" onsubmit={apply}>
     <label>
       {t('name')}
-      <!-- svelte-ignore a11y_autofocus -->
-      <input class="field" name="name" autocomplete="off" required maxlength={LONGEST_NAME} pattern=".*\S.*" autofocus bind:value={text} oninput={() => name && typing.schedule()} />
+      <Input name="name" autocomplete="off" required maxlength={LONGEST_NAME} pattern=".*\S.*" autofocus bind:value={text} oninput={() => name && typing.schedule()} />
     </label>
-    {#if !name}<button class="button">{t('add')}</button>{/if}
+    {#if !name}<Button>{t('add')}</Button>{/if}
     {#if remove}
-      <button type="button" class="button danger" onclick={remove.run}><Icon name="trash" />{remove.text}</button>
+      <Button type="button" variant="destructive" onclick={remove.run}><Icon name="trash" />{remove.text}</Button>
     {/if}
   </form>
 </Sheet>

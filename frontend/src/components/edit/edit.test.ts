@@ -56,6 +56,15 @@ function enter() {
   find('.sheet form').dispatchEvent(new SubmitEvent('submit', { bubbles: true, cancelable: true }));
   flushSync();
 }
+function chooseGroup(id: string) {
+  const select = find<HTMLSelectElement>('select[name="group"]');
+  select.value = id;
+  // happy-dom does not match :checked on options, which Svelte uses.
+  const query = select.querySelector.bind(select);
+  select.querySelector = (selector: string) => selector === ':checked' ? select.selectedOptions[0] : query(selector);
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 function type(field: string, value: string) {
   const input = find<HTMLInputElement>(`.sheet [name=${field}]`);
   input.value = value;
@@ -555,11 +564,7 @@ it('enlarges, renames, moves and removes', async () => {
   await press('Add');
   await press('Edit Router');
   type('name', 'Modem');
-  const select = find<HTMLSelectElement>('.sheet select');
-  select.value = 'altro';
-  // happy-dom does not know option:checked, which Svelte asks for.
-  select.querySelector = () => select.options[1];
-  select.dispatchEvent(new Event('change', { bubbles: true }));
+  chooseGroup('altro');
   enter();
   await press('Edit Rete');
   await press('Remove the group and hide its blocks');
@@ -752,9 +757,10 @@ it('chooses and orders the figures of every service, also one without others', a
     row.getBoundingClientRect = () => ({ top: index * 40, height: 40 }) as DOMRect;
   });
   const grip = button('Move CPU');
-  grip.setPointerCapture = () => {};
+  const list = find('.figure-list');
+  list.setPointerCapture = () => {};
   const point = (type: string, clientY: number) =>
-    grip.dispatchEvent(new PointerEvent(type, { clientY, pointerId: 1, bubbles: true }));
+    (type === 'pointerdown' ? grip : list).dispatchEvent(new PointerEvent(type, { clientY, pointerId: 1, bubbles: true }));
   point('pointerdown', 70);
   point('pointermove', 10);
   flushSync();
@@ -771,4 +777,42 @@ it('chooses and orders the figures of every service, also one without others', a
   await new Promise((done) => setTimeout(done));
   expect(rows()).toEqual(['cpu', 'uptime', 'memory', 'load']);
   expect(saves()).toHaveLength(before + 1);
+});
+
+it('moves a block immediately when another group is selected', async () => {
+  const pages = start();
+  pages[0]!.groups.push({
+    id: 'more', name: 'More', blocks: [],
+    desktop: { h: 6, w: 12, x: 0, y: 6 },
+    phone: { h: 6, w: 4, x: 0, y: 6 }
+  });
+  await open('open', pages);
+  await editing();
+  find('.edit-block').click();
+  await press('Edit Router');
+  chooseGroup('more');
+  await until_saved((body) => expect(body.pages[0].groups[1].blocks).toMatchObject([{ id: 'router' }]));
+});
+
+it('switches the editor between phone and desktop layouts without changing the saved grid', async () => {
+  await open();
+  await editing();
+  await press('Mobile view');
+  await press('PC view');
+  expect(button('Mobile view')).toBeTruthy();
+  expect(saves()).toHaveLength(0);
+});
+
+it('offers a reload if the editor bundle is unavailable', async () => {
+  vi.doMock('./Editor.svelte', () => { throw new Error('unavailable'); });
+  const reload = vi.spyOn(location, 'reload').mockImplementation(() => {});
+  try {
+    await open();
+    await until(() => expect(find('[role=alert]').textContent).toContain('did not answer'));
+    await press('Try again');
+    expect(reload).toHaveBeenCalledOnce();
+  } finally {
+    reload.mockRestore();
+    vi.doUnmock('./Editor.svelte');
+  }
 });

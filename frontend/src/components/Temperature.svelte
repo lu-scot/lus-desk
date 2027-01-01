@@ -1,8 +1,9 @@
 <script lang="ts">
+  import Chart from 'lus-design/svelte/Chart';
   import type { History } from '../lib/api';
-  import { degrees } from '../lib/format';
-  import { sensor } from '../lib/i18n';
-  import Chart from './Chart.svelte';
+  import { degrees, time } from '../lib/format';
+  import { sensor, t } from '../lib/i18n';
+  import { SAMPLES } from '../lib/live.svelte';
 
   let { sensors, history }: { sensors: string[]; history: History } = $props();
 
@@ -11,4 +12,4 @@
   );
 </script>
 
-<Chart {lines} times={history.times} format={degrees} least={20} />
+<Chart {time} empty={t('no-samples')} slots={SAMPLES} {lines} times={history.times} format={degrees} least={20} />

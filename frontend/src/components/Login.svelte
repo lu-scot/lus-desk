@@ -1,7 +1,9 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Input from 'lus-design/svelte/Input';
+  import Sheet from 'lus-design/svelte/Sheet';
   import { login } from '../lib/api';
   import { t } from '../lib/i18n';
-  import Sheet from './Sheet.svelte';
 
   let { off, onclose, onlogin }: { off: boolean; onclose: () => void; onlogin: () => void } = $props();
 
@@ -22,7 +24,7 @@
   }
 </script>
 
-<Sheet title={t('edit')} {onclose}>
+<Sheet closeLabel={t('close')} title={t('edit')} {onclose}>
   {#if off}
     <p>{t('edit-off')}</p>
   {:else}
@@ -30,9 +32,7 @@
       <p class="hint">{t('login-lasts')}</p>
       <label>
         {t('password')}
-        <!-- svelte-ignore a11y_autofocus -->
-        <input
-          class="field"
+        <Input
           type="password"
           name="password"
           autocomplete="current-password"
@@ -43,7 +43,7 @@
         />
       </label>
       <p id="login-problem" class="error" role="alert">{problem}</p>
-      <button class="button" disabled={waiting}>{t('unlock')}</button>
+      <Button disabled={waiting}>{t('unlock')}</Button>
     </form>
   {/if}
 </Sheet>
