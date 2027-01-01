@@ -33,10 +33,10 @@ from the browser instead of by editing files.
 
 ## Look
 
-Source: GoonCave (`docs/styles.md`, `frontend/src/index.css`,
-`frontend/src/lib/appearanceTheme.ts`) and the reduced copy in one-dl
-(`frontend/src/styles/index.css`, its ADR 0006). Commits read: GoonCave
-`ef9f532c`, one-dl `8b76bf4`.
+The dashboard and editor use the Svelte components and system colour themes
+from [Lu's Design](https://github.com/lu-scot/lus-design). The owner approved
+the shared implementation in [ADR 0007](adr/0007-shared-svelte-components.md).
+The grid, data, translations and editing actions stay in Lu's Desk.
 
 | Element                                | Value                                                                                                                                                 |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,9 +48,11 @@ Source: GoonCave (`docs/styles.md`, `frontend/src/index.css`,
 | Font                                   | `system-ui`, with tabular figures for numbers                                                                                                         |
 | Corners                                | Panels 1.75rem, tiles 1.25rem, buttons 1.5rem, list rows 0.5rem inside and 1.5rem at the ends                                                         |
 | Motion                                 | Spring `cubic-bezier(0.34, 1.56, 0.64, 1)` on shapes; none under reduced motion                                                                       |
-| Components                             | `.btn`, `.btn-group`, `.list-group-segmented`, `.form-control`, switch 52x32, bottom-left page bar, bottom-right corner button, sheet from the bottom |
+| Components                             | Svelte cards, charts, lists, search, page bar, buttons, forms and bottom sheets from Lu's Design                                                      |
 
 The accent colours only selected or emphasised elements, never a surface.
+Remove actions and errors use the higher-contrast destructive text colour
+of the current theme.
 
 ## Built
 
@@ -121,7 +123,9 @@ The accent colours only selected or emphasised elements, never a surface.
   less than 14 days, or when a single Kuma site is down. A backup still running
   is not marked. Nothing is sent: it is seen only on the page.
 - **Network**: bytes or bits, switched on the block and remembered by that
-  browser. The chart is the same in both.
+  browser. The chart is the same in both. The network and temperature charts
+  show an isolated reading as a point and align shorter series with the
+  newest timestamp.
 - **Small system widgets**: temperatures and network go down to 1x1. With one row
   or one column there is no chart, only the figures. In one column arrows stand
   for download and upload. The bytes or bits switch needs three columns, or four
@@ -129,7 +133,8 @@ The accent colours only selected or emphasised elements, never a surface.
 - **Small service widgets**: a block shows as many whole lines of figures as it
   has room for. When some do not fit, dots in its top right corner show how
   many pages there are; a click shows the next one, and that browser remembers
-  it. A larger block needs fewer pages.
+  it. When a block changes size, the selected page starts at a complete row.
+  The dots disappear while the figures load or an error is visible.
 - **Figures**: in edit mode the form of every service widget lists all its
   figures with their current values: each one is shown or hidden with its box,
   and dragged by its handle, or moved with the arrow keys, to change the order.

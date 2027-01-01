@@ -1,9 +1,11 @@
 <script lang="ts">
+  import Chart from 'lus-design/svelte/Chart';
+  import Segments from 'lus-design/svelte/Segments';
   import type { History, NetworkUnit } from '../lib/api';
-  import { speed } from '../lib/format';
+  import { speed, time } from '../lib/format';
   import { t } from '../lib/i18n';
   import { recall, remember } from '../lib/storage';
-  import Chart from './Chart.svelte';
+  import { SAMPLES } from '../lib/live.svelte';
 
   interface Props {
     id: string;
@@ -36,9 +38,5 @@
   ]);
 </script>
 
-<div class="units" role="group" aria-label={t('unit')}>
-  {#each UNITS as [value, text] (value)}
-    <button aria-pressed={current === value} onclick={() => choose(value)}>{text}</button>
-  {/each}
-</div>
-<Chart {lines} times={history.times} format={(value) => speed(value, current)} fromZero least={QUIET} />
+<Segments label={t('unit')} items={UNITS} selected={current} onchange={choose} />
+<Chart {time} empty={t('no-samples')} slots={SAMPLES} {lines} times={history.times} format={(value) => speed(value, current)} fromZero least={QUIET} />

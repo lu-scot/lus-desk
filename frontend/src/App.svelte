@@ -1,13 +1,18 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Clock from 'lus-design/svelte/Clock';
+  import Group from 'lus-design/svelte/Group';
+  import Icon from 'lus-design/svelte/Icon';
+  import Notice from 'lus-design/svelte/Notice';
+  import PageBar from 'lus-design/svelte/PageBar';
+  import Search from 'lus-design/svelte/Search';
+  import Toast from 'lus-design/svelte/Toast';
   import { getDesk, type Desk } from './lib/api';
-  import { t } from './lib/i18n';
+  import { t, locale } from './lib/i18n';
   import { Live } from './lib/live.svelte';
-  import Clock from './components/Clock.svelte';
-  import Group from './components/Group.svelte';
-  import Icon from './components/Icon.svelte';
+  import Block from './components/Block.svelte';
+  import { place } from './lib/place';
   import Login from './components/Login.svelte';
-  import PageBar from './components/PageBar.svelte';
-  import Search from './components/Search.svelte';
 
   const live = new Live();
   let desk = $state.raw<Desk>();
@@ -63,30 +68,32 @@
   {:then { default: Editor }}
     <Editor {desk} start={page?.id} {live} onclose={leave} />
   {:catch}
-    <div class="notice" role="alert">
+    <Notice alert>
       <p>{t('server-failed')}</p>
-      <button class="button" onclick={() => location.reload()}>{t('retry')}</button>
-    </div>
+      <Button onclick={() => location.reload()}>{t('retry')}</Button>
+    </Notice>
   {/await}
 {:else}
   <header>
     <h1>{page?.name ?? "Lu's Desk"}</h1>
-    <Clock />
+    <Clock {locale} />
   </header>
 
   <main>
     {#if failed}
-      <div class="notice" role="alert">
+      <Notice alert>
         <p>{t('desk-failed')}</p>
-        <button class="button" onclick={() => load()}>{t('retry')}</button>
-      </div>
+        <Button onclick={() => load()}>{t('retry')}</Button>
+      </Notice>
     {:else if desk && !page}
-      <div class="notice"><p>{t('empty')}</p></div>
+      <Notice><p>{t('empty')}</p></Notice>
     {:else if page}
       {#key page.id}
         <div class="canvas">
           {#each page.groups as group (group.id)}
-            <Group {group} {live} />
+            <Group id={group.id} name={group.name} style={place(group)}>
+              {#each group.blocks as block (block.id)}<Block {block} {live} />{/each}
+            </Group>
           {/each}
         </div>
       {/key}
@@ -96,14 +103,25 @@
   </main>
 
   {#if desk}
-    {#if page}<Search {desk} />{/if}
-    {#if page && desk.pages.length > 1}<PageBar pages={desk.pages} current={page} />{/if}
-    <button class="corner" aria-label={t('edit')} title={t('edit')} onclick={edit}><Icon name="pencil" /></button>
+    {#if page}
+      <Search
+        items={desk.pages.flatMap(({ groups }) => groups.flatMap(({ blocks }) => blocks))}
+        label={t('search')}
+        empty={t('no-results')}
+        limit={6}
+      />
+    {/if}
+    {#if page && desk.pages.length > 1}
+      <PageBar label={t('pages')}>
+        {#each desk.pages as item (item.id)}
+          <a href="#{item.id}" aria-current={item === page ? 'page' : undefined}><span>{item.name}</span></a>
+        {/each}
+      </PageBar>
+    {/if}
+    <Button variant="corner" aria-label={t('edit')} title={t('edit')} onclick={edit}><Icon name="pencil" /></Button>
   {/if}
   {#if mode === 'login' && desk}
     <Login off={desk.editing === 'off'} onclose={() => mode === 'login' && (mode = 'view')} onlogin={edit} />
   {/if}
 {/if}
-<div class="toast-area" role="status">
-  {#if live.offline && !failed}<p class="toast">{t('offline')}</p>{/if}
-</div>
+<Toast message={live.offline && !failed ? t('offline') : undefined} />

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Icon from 'lus-design/svelte/Icon';
   import { GridStack, type ColumnOptions, type GridStackMode, type GridStackNode } from 'gridstack';
   import 'gridstack/dist/gridstack.css';
-  import './edit.css';
+  import 'lus-design/svelte-editor.css';
   import { onMount } from 'svelte';
   import type { Area, Page } from '../../lib/api';
   import { resizeAtOnce } from '../../lib/handle';
@@ -9,7 +11,6 @@
   import { COLUMNS, groupHeight, refit, shape, SMALLEST, type Layout, type Seen } from '../../lib/layout';
   import type { Live } from '../../lib/live.svelte';
   import Block from '../Block.svelte';
-  import Icon from '../Icon.svelte';
 
   interface Props {
     page: Page;
@@ -186,12 +187,12 @@
         <div class="edit-head">
           <Icon name="grip" />
           <h2>{group.name}</h2>
-          <button class="round" aria-label={t('edit-item', group.name)} onclick={() => onedit(group.id)}>
+          <Button variant="round" aria-label={t('edit-item', group.name)} onclick={() => onedit(group.id)}>
             <Icon name="pencil" />
-          </button>
-          <button class="round" aria-label={t('add-to', group.name)} onclick={() => onadd(group.id)}>
+          </Button>
+          <Button variant="round" aria-label={t('add-to', group.name)} onclick={() => onadd(group.id)}>
             <Icon name="plus" />
-          </button>
+          </Button>
         </div>
         <div class="edit-blocks grid-stack" data-columns={area.w}>
           {#each group.blocks as block (block.id)}

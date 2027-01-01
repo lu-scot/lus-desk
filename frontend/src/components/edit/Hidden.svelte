@@ -1,8 +1,9 @@
 <script lang="ts">
+  import Button from 'lus-design/svelte/Button';
+  import Logo from 'lus-design/svelte/Logo';
+  import Sheet from 'lus-design/svelte/Sheet';
   import type { Block, Group, Service } from '../../lib/api';
   import { t } from '../../lib/i18n';
-  import Logo from '../Logo.svelte';
-  import Sheet from '../Sheet.svelte';
 
   interface Props {
     hidden: Block[];
@@ -41,7 +42,7 @@
   }
 </script>
 
-<Sheet title={t('hidden-title')} {onclose}>
+<Sheet closeLabel={t('close')} title={t('hidden-title')} {onclose}>
   <div class="form">
     {#if rows.length}
       <p class="hint">{t(groups.length ? 'hidden-hint' : 'no-group')}</p>
@@ -49,20 +50,20 @@
         {#each rows as row (row.id)}
           <li>
             <div class="hidden-row">
-              <Logo block={row.block} />
+              <Logo name={row.block.name} icon={row.block.icon} light={row.block.icon_light} />
               <span class="hidden-name">{row.name}</span>
               {#if groups.length}
-                <button
-                  class="button tonal"
+                <Button
+                  variant="secondary"
                   aria-expanded={groups.length > 1 ? choosing === row.id : undefined}
-                  onclick={() => add(row)}>{t('put-back')}</button
+                  onclick={() => add(row)}>{t('put-back')}</Button
                 >
               {/if}
             </div>
             {#if choosing === row.id}
               <div class="hidden-groups">
                 {#each groups as group (group.id)}
-                  <button class="button tonal" onclick={() => row.add(group)}>{t('put-in', group.name)}</button>
+                  <Button variant="secondary" onclick={() => row.add(group)}>{t('put-in', group.name)}</Button>
                 {/each}
               </div>
             {/if}
